@@ -2,8 +2,10 @@ from pathlib import Path
 import markdown
 import argparse
 import shutil
+from jinja2 import Environment, FileSystemLoader
 
 path = Path.cwd()
+env = Environment(loader=FileSystemLoader(path / 'templates'))
 
 
 def load_article(path_md):
@@ -25,19 +27,29 @@ def load_article(path_md):
         return {}, text
 
 def render_article(meta, html):
-    return f"""<!DOCTYPE html>
-    <html lang="pt-br">
-    <head>
-        <meta charset="utf-8">
-        <title>{meta.get("title", "Sem título")}</title>
-    </head>
-    <body>
-        {html}
-    </body>
-    </html>"""
+    tpl_article = env.get_template("article.html")
 
-def build_all():
+    article = {**meta, "html": html}
+
+    return tpl_article.render(article=article)
+
+#    return f"""<!DOCTYPE html>
+#    <html lang="pt-br">
+#    <head>
+#        <meta charset="utf-8">
+#        <title>{meta.get("title", "Sem título")}</title>
+#    </head>
+#    <body>
+#        {html}
+#    </body>
+#    </html>"""
+
+def build_all(dev=False):
+    path_public = path / 'public'
     path_content = path / 'content'
+
+    if not dev and path_public.exists():
+        shutil.rmtree(path_public)
 
     for path_md in path_content.rglob('*.md'):
         meta, body = load_article(path_md)
@@ -46,13 +58,21 @@ def build_all():
         write_file(path_md,html_final)
 
 def write_file(path_md, html_final):
-        path_public = path / 'public' / path_md.parent.name / f"{path_md.stem}.html"
-        path_public.parent.mkdir(parents=True, exist_ok=True)
-        path_public.write_text(html_final, encoding='utf-8')
+    path_public = path / 'public' / path_md.parent.name / f"{path_md.stem}.html"
+    path_public.parent.mkdir(parents=True, exist_ok=True)
+    path_public.write_text(html_final, encoding='utf-8')
 
-def main():
-    build_all()
+def development_mode():
+    parser = argparse.ArgumentParser(description="Modo de desenvolvimento.")
+    parser.add_argument("-d", "--dev-mode", action="store_true", help="Programa em modo de desenvolvimento")
+    args = parser.parse_args()
+
+    return args.dev_mode
+
+def main(dev=False):
+    build_all(dev=dev)
 
 
 if __name__ == '__main__':
-    main()
+    dev = development_mode()
+    main(dev=dev)
