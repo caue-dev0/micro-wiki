@@ -1,12 +1,14 @@
 <!DOCTYPE html>
-<html lang='pt-br'>
+<html lang="pt-br">
 <head>
-    <meta charset='utf-8'>
-    <base href="/micro-wiki/">
-    <title>{% block title %}Micro-Wiki{% endblock %}</title>
-    <link rel="stylesheet" href="style.css">
+    <meta charset="utf-8">
+    <title>{% block title %}{{ site_name }}{% endblock %}</title>
+    <link rel="stylesheet" href="{{ base_url}}.style.css">
 </head>
 <body>
+    <nav>
+        <a href="{{ base_url }}">Inicio</a>
+    </nav>
     {% block content %}{% endblock %}
 </body>
 </html>

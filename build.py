@@ -4,9 +4,19 @@ import argparse
 import shutil
 from jinja2 import Environment, FileSystemLoader
 
-path = Path.cwd()
-env = Environment(loader=FileSystemLoader(path / 'templates'))
+BASE_DIR = Path(__file__).resolve().parent
 
+CONTENT_DIR = BASE_DIR / 'content'
+TEMPLATES_DIR = BASE_DIR / 'templates'
+STATIC_DIR = BASE_DIR / 'static'
+OUTPUT_DIR = BASE_DIR / 'docs'
+
+SITE_NAME = 'Micro-Wiki'
+BASE_URL = '/micro-wiki'
+
+env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
+env.globals['base_url'] = BASE_URL
+env.globals['site_name'] = SITE_NAME
 
 def load_article(path_md):
     metadata = {}
@@ -33,41 +43,27 @@ def render_article(meta, html):
 
     return tpl_article.render(article=article)
 
-#    return f"""<!DOCTYPE html>
-#    <html lang="pt-br">
-#    <head>
-#        <meta charset="utf-8">
-#        <title>{meta.get("title", "Sem título")}</title>
-#    </head>
-#    <body>
-#        {html}
-#    </body>
-#    </html>"""
-
 def build_all(dev=False):
-    path_public = path / 'docs'
-    path_content = path / 'content'
-
-    if not dev and path_public.exists():
-        shutil.rmtree(path_public)
+    if not dev and OUTPUT_DIR.exists():
+        shutil.rmtree(OUTPUT_DIR)
 
     articles = []
-    for path_md in path_content.rglob('*.md'):
+    for path_md in CONTENT_DIR.rglob('*.md'):
         meta, body = load_article(path_md)
         html = markdown.markdown(body, extensions=['fenced_code', 'tables'])
         html_final = render_article(meta, html)
         write_file(path_md,html_final)
 
-        articles.append({**meta, 'url': f'{path_md.parent.name}/{path_md.stem}.html'})
+        articles.append({**meta, 'url': f'{BASE_URL}/{path_md.parent.name}/{path_md.stem}.html'})
 
     tpl_index = env.get_template('index.html')
     index_html = tpl_index.render(articles=articles)
-    (path_public / 'index.html').write_text(index_html, encoding='utf-8')
+    (OUTPUT_DIR / 'index.html').write_text(index_html, encoding='utf-8')
     
-    shutil.copy(path / 'static' / 'style.css', path_public / 'style.css')
+    shutil.copy(STATIC_DIR / 'style.css', OUTPUT_DIR / 'style.css')
 
 def write_file(path_md, html_final):
-    path_public = path / 'docs' / path_md.parent.name / f'{path_md.stem}.html'
+    path_public = OUTPUT_DIR / path_md.parent.name / f'{path_md.stem}.html'
     path_public.parent.mkdir(parents=True, exist_ok=True)
     path_public.write_text(html_final, encoding='utf-8')
 
