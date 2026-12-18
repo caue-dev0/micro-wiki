@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 
-{% block title %}{{article.title}} - Micro-Wiki{% endblock %}
+{% block title %}{{article.title}}{{ base_url }}{% endblock %}
 
 {% block content%}
 {{ article.html | safe }}

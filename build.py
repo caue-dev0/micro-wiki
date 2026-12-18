@@ -11,8 +11,8 @@ TEMPLATES_DIR = BASE_DIR / 'templates'
 STATIC_DIR = BASE_DIR / 'static'
 OUTPUT_DIR = BASE_DIR / 'docs'
 
-SITE_NAME = 'Micro-Wiki'
-BASE_URL = '/micro-wiki'
+SITE_NAME = 'Mini-Wiki'
+BASE_URL = '/mini-wiki'
 
 env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
 env.globals['base_url'] = BASE_URL
