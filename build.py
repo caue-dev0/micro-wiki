@@ -45,7 +45,7 @@ def render_article(meta, html):
 #    </html>"""
 
 def build_all(dev=False):
-    path_public = path / 'public'
+    path_public = path / 'docs'
     path_content = path / 'content'
 
     if not dev and path_public.exists():
@@ -67,7 +67,7 @@ def build_all(dev=False):
     shutil.copy(path / 'static' / 'style.css', path_public / 'style.css')
 
 def write_file(path_md, html_final):
-    path_public = path / 'public' / path_md.parent.name / f'{path_md.stem}.html'
+    path_public = path / 'docs' / path_md.parent.name / f'{path_md.stem}.html'
     path_public.parent.mkdir(parents=True, exist_ok=True)
     path_public.write_text(html_final, encoding='utf-8')
 
