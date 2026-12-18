@@ -18,28 +18,39 @@ env = Environment(loader=FileSystemLoader(TEMPLATES_DIR))
 env.globals['base_url'] = BASE_URL
 env.globals['site_name'] = SITE_NAME
 
+class ArticleError(Exception):
+    """Erro em um arquivo de artigo (front matter ausente ou malformado)."""
+
 def load_article(path_md):
+    """ Carrega e valida um .md e retorna metadata e corpo em markdown """
     metadata = {}
     content = path_md
-
     text = content.read_text(encoding='utf-8')
 
     if text.startswith('---'):
         blocks = text.split('---', 2)
-        frontmatter = blocks[1].strip()
+        if len(blocks) < 3:
+            raise ArticleError(f'{path_md}: front matter não fechado')
 
+        frontmatter = blocks[1].strip()
         for line in frontmatter.splitlines():
+            if ":" not in line:
+                raise ArticleError(f'{path_md}: linha inválida no front matter: {line!r}')
+
             key, _, value = line.partition(':')
             metadata[key.strip()] = value.strip()
 
+        if not metadata.get('title'):
+            raise ArticleError(f"{path_md}: 'title' ausente no front matter")
+
         return metadata, blocks[2].strip()
     else:
-        return {}, text
+        raise ArticleError(f'{path_md}: front matter ausente')
 
 def render_article(meta, html):
-    tpl_article = env.get_template("article.html")
+    tpl_article = env.get_template('article.html')
 
-    article = {**meta, "html": html}
+    article = {**meta, 'html': html}
 
     return tpl_article.render(article=article)
 
@@ -49,7 +60,16 @@ def build_all(dev=False):
 
     articles = []
     for path_md in CONTENT_DIR.rglob('*.md'):
-        meta, body = load_article(path_md)
+        try:
+            meta, body = load_article(path_md)
+        except ArticleError as error:
+
+        # Um artigo malformado não deve derrubar o build inteiro:
+        # avisa e segue para o próximo.
+
+            print(f'AVISO: {error} - arquivo ignorado')
+            continue
+
         html = markdown.markdown(body, extensions=['fenced_code', 'tables'])
         html_final = render_article(meta, html)
         write_file(path_md,html_final)
