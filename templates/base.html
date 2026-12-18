@@ -3,11 +3,11 @@
 <head>
     <meta charset="utf-8">
     <title>{% block title %}{{ site_name }}{% endblock %}</title>
-    <link rel="stylesheet" href="{{ base_url}}.style.css">
+    <link rel="stylesheet" href="{{ base_url}}/.style.css">
 </head>
 <body>
     <nav>
-        <a href="{{ base_url }}">Inicio</a>
+        <a href="{{ base_url }}/">Inicio</a>
     </nav>
     {% block content %}{% endblock %}
 </body>
