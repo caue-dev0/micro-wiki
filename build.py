@@ -58,7 +58,7 @@ def build_all(dev=False):
         html_final = render_article(meta, html)
         write_file(path_md,html_final)
 
-        articles.append({**meta, 'url': f'/{path_md.parent.name}/{path_md.stem}.html'})
+        articles.append({**meta, 'url': f'{path_md.parent.name}/{path_md.stem}.html'})
 
     tpl_index = env.get_template('index.html')
     index_html = tpl_index.render(articles=articles)
